@@ -5,6 +5,7 @@ const content = JSON.parse(fs.readFileSync('seo-content/reviewed-guides.json','u
 const e = v => String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const de = v => v.replaceAll('&amp;','&').replaceAll('&quot;','"');
 let count = 0;
+const toolPages = new Set();
 const manifestFile='seo-content/manifest.json';
 const manifest=fs.existsSync(manifestFile)?JSON.parse(fs.readFileSync(manifestFile,'utf8')):[];
 for(const [lang,{guides,labels:l,home}] of Object.entries(content)) {
@@ -18,7 +19,14 @@ for(const [lang,{guides,labels:l,home}] of Object.entries(content)) {
   if(!url||!store)throw Error('Missing canonical or download '+file);
   const slash=url.endsWith('/')?'/':'';
   const guidePath=slug=>`${prefix}/guides/${slug}${slash}`;
-  const article=`<article class="article" data-editorial-version="2026-09-17" data-reviewed-date="2026-09-24"><nav class="crumb"><a href="${prefix}/">${e(l.home)}</a> / <a href="${prefix}/guides/">${e(l.guides)}</a></nav><h1>${e(g.title)}</h1><p class="lead">${e(g.description)}</p><div class="answer"><h2>${e(l.answer)}</h2><p>${e(g.answer)}</p></div><h2>${e(l.steps)}</h2><ol class="article-steps">${g.steps.map(([title,body])=>`<li><h3>${e(title)}</h3><p>${e(body)}</p></li>`).join('')}</ol><h2>${e(g.example_title)}</h2><p>${e(g.example)}</p><h2>${e(l.limits)}</h2><p>${e(g.limits)}</p>${g.image?`<figure style="margin:2rem 0"><img src="${e(g.image)}" alt="${e(g.image_alt)}" loading="lazy" style="display:block;max-width:min(100%,320px);height:auto;border-radius:18px"><figcaption>${e(g.image_caption)}</figcaption></figure>`:''}<section class="inline-cta"><h2>${e(l.cta)}</h2><a class="button" href="${store}">${e(l.download)}</a></section><nav aria-label="${e(l.related)}"><h2>${e(l.related)}</h2><ul>${g.related.map(r=>`<li><a href="${guidePath(r.slug)}">${e(r.title)}</a></li>`).join('')}</ul><a href="${prefix}/guides/">${e(l.all)}</a></nav></article>`;
+  const withTool = slug === 'floor-plan-to-3d' && (lang === 'en' || lang === 'es');
+  const extra = withTool ? fs.readFileSync(path.join(root, 'tools', lang + '.inc'), 'utf8') : '';
+  const modified = withTool ? '2026-12-14' : '2026-09-24';
+  if (withTool) {
+   toolPages.add(url);
+   if (!html.includes('src="/tools/tool.js"')) html = html.replace('</head>', '<link rel="stylesheet" href="/tools/style.css"><script src="/tools/tool.js" defer></script></head>');
+  }
+  const article=`<article class="article" data-editorial-version="2026-09-17" data-reviewed-date="${modified}"><nav class="crumb"><a href="${prefix}/">${e(l.home)}</a> / <a href="${prefix}/guides/">${e(l.guides)}</a></nav><h1>${e(g.title)}</h1><p class="lead">${e(g.description)}</p>${extra}<div class="answer"><h2>${e(l.answer)}</h2><p>${e(g.answer)}</p></div><h2>${e(l.steps)}</h2><ol class="article-steps">${g.steps.map(([title,body])=>`<li><h3>${e(title)}</h3><p>${e(body)}</p></li>`).join('')}</ol><h2>${e(g.example_title)}</h2><p>${e(g.example)}</p><h2>${e(l.limits)}</h2><p>${e(g.limits)}</p>${g.image?`<figure style="margin:2rem 0"><img src="${e(g.image)}" alt="${e(g.image_alt)}" loading="lazy" style="display:block;max-width:min(100%,320px);height:auto;border-radius:18px"><figcaption>${e(g.image_caption)}</figcaption></figure>`:''}<section class="inline-cta"><h2>${e(l.cta)}</h2><a class="button" href="${store}">${e(l.download)}</a></section><nav aria-label="${e(l.related)}"><h2>${e(l.related)}</h2><ul>${g.related.map(r=>`<li><a href="${guidePath(r.slug)}">${e(r.title)}</a></li>`).join('')}</ul><a href="${prefix}/guides/">${e(l.all)}</a></nav></article>`;
   html=html.replace(/<article\b[\s\S]*?<\/article>/,article).replace(/<title>.*?<\/title>/,`<title>${e(g.title)}</title>`);
   html=html.replace(/<meta\b[^>]*>/g,tag=>{
    if(/(?:name="description"|property="og:description"|name="twitter:description")/.test(tag))return tag.replace(/content="[^"]*"/,`content="${e(g.description)}"`);
@@ -27,7 +35,7 @@ for(const [lang,{guides,labels:l,home}] of Object.entries(content)) {
   });
   html=html.replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g,(_,raw)=>{
    const schema=JSON.parse(raw);
-   if(schema['@type']==='Article')Object.assign(schema,{headline:g.title,description:g.description,dateModified:'2026-09-24',mainEntityOfPage:de(url),inLanguage:lang});
+   if(schema['@type']==='Article')Object.assign(schema,{headline:g.title,description:g.description,dateModified:modified,mainEntityOfPage:de(url),inLanguage:lang});
    if(schema['@type']==='BreadcrumbList'){const item=schema.itemListElement.at(-1);item.name=g.title;item.item=de(url);}
    return `<script type="application/ld+json">${JSON.stringify(schema).replaceAll('<','\\u003c')}</script>`;
   });
@@ -48,5 +56,5 @@ for(const [lang,{guides,labels:l,home}] of Object.entries(content)) {
  }
 }
 fs.writeFileSync(manifestFile,JSON.stringify(manifest,null,2)+'\n');
-const sitemap=path.join(root,'sitemap.xml');if(fs.existsSync(sitemap)){let xml=fs.readFileSync(sitemap,'utf8');xml=xml.replace(/<url>[\s\S]*?<\/url>/g,entry=>entry.includes('/guides')?entry.replace(/<lastmod>.*?<\/lastmod>/g,'<lastmod>2026-09-24</lastmod>'):entry);fs.writeFileSync(sitemap,xml);}
+const sitemap=path.join(root,'sitemap.xml');if(fs.existsSync(sitemap)){let xml=fs.readFileSync(sitemap,'utf8');xml=xml.replace(/<url>[\s\S]*?<\/url>/g,entry=>toolPages.has(entry.match(/<loc>(.*?)<\/loc>/)?.[1])?entry.replace(/<lastmod>.*?<\/lastmod>/g,'<lastmod>2026-12-14</lastmod>'):entry);fs.writeFileSync(sitemap,xml);}
 console.log(`Rendered ${count} specific guides; existing canonical URLs and tracking retained.`);

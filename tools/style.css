@@ -1,0 +1,23 @@
+.mini{--accent:#5b37bc;scroll-margin-top:100px;border-radius:22px;border:1px solid #dedee9;padding:clamp(15px,3vw,26px);margin:24px 0;background:linear-gradient(150deg,#f6f4ff,white 80%);color:#202439;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;box-shadow:0 9px 24px #18234708;min-width:0}
+.mini *{box-sizing:border-box}
+.mini .tool-title{font-size:clamp(22px,3vw,28px);margin:0 0 8px;letter-spacing:-.035em;line-height:1.16}
+.mini .hint{font-size:14px;line-height:1.5;color:#50566e;margin:4px 0 16px}
+.mini .hint:last-child{margin:12px 0 0}
+.mini input,.mini select,.mini button{font:inherit;min-height:44px;max-width:100%;min-width:0;border:1px solid #c9ccda;border-radius:10px;background:white;color:inherit;padding:9px 11px}
+.mini button{font-weight:600;cursor:pointer;color:#4e30a3;font-size:14px}
+.mini button:disabled{color:#727588;background:#eee;cursor:default}
+.mini :focus-visible{outline:3px solid #7150dd;outline-offset:2px}
+.mini input,.mini select{display:block;width:100%;margin:5px 0 0;font-size:16px}
+.mini label{min-width:0;font-size:14px;font-weight:600;display:block}
+.mini .fields{display:flex;align-items:end;gap:8px;flex-wrap:wrap;margin:12px 0}
+.mini .fields label{flex:1;min-width:62px}
+.mini .primary{color:#fff;background:var(--accent);border-color:transparent}
+.mini output{font-weight:700;font-size:clamp(21px,4vw,28px);letter-spacing:-.03em;display:block;overflow-wrap:anywhere}
+.mini .result{background:#28223f;color:white;margin:16px 0 0;padding:14px 16px;border-radius:14px}
+.mini .small{font-size:14px;line-height:1.4}
+.mini .row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.mini .row button{flex:1 0 auto}
+.mini svg{display:block;width:100%;height:auto}
+.article nav[aria-label]{display:block;white-space:normal;overflow-wrap:anywhere}.article nav[aria-label] a{display:inline;white-space:normal}
+.guidenote{margin:0 0 22px;line-height:1.5}.guidenote a{color:#5235a6;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:400px){.mini .fields{gap:6px}.mini input,.mini select{padding:7px}.mini .row button{flex:1 1 auto}}
