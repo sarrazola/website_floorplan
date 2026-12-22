@@ -21,3 +21,6 @@
 .article nav[aria-label]{display:block;white-space:normal;overflow-wrap:anywhere}.article nav[aria-label] a{display:inline;white-space:normal}
 .guidenote{margin:0 0 22px;line-height:1.5}.guidenote a{color:#5235a6;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:400px){.mini .fields{gap:6px}.mini input,.mini select{padding:7px}.mini .row button{flex:1 1 auto}}
+.mini .result + .hint{margin:10px 0}
+.area-links{display:flex;flex-wrap:wrap;column-gap:18px;justify-content:space-between}
+.area-links a{display:inline-flex;align-items:center;min-height:36px;font-size:14px;font-weight:600;color:#5235a6;text-decoration:underline;text-underline-offset:3px}

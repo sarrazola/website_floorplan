@@ -21,9 +21,10 @@ for(const [lang,{guides,labels:l,home}] of Object.entries(content)) {
   const guidePath=slug=>`${prefix}/guides/${slug}${slash}`;
   const withTool = slug === 'floor-plan-to-3d' && (lang === 'en' || lang === 'es');
   const extra = withTool ? fs.readFileSync(path.join(root, 'tools', lang + '.inc'), 'utf8') : '';
-  const modified = withTool ? '2026-12-14' : '2026-09-24';
+  const modified = withTool ? '2026-12-22' : '2026-09-24';
   if (withTool) {
    toolPages.add(url);
+   html = html.replace('src="/analytics.js"', 'src="/analytics.js?v=area-20261222"');
    if (!html.includes('src="/tools/tool.js"')) html = html.replace('</head>', '<link rel="stylesheet" href="/tools/style.css"><script src="/tools/tool.js" defer></script></head>');
   }
   const article=`<article class="article" data-editorial-version="2026-09-17" data-reviewed-date="${modified}"><nav class="crumb"><a href="${prefix}/">${e(l.home)}</a> / <a href="${prefix}/guides/">${e(l.guides)}</a></nav><h1>${e(g.title)}</h1><p class="lead">${e(g.description)}</p>${extra}<div class="answer"><h2>${e(l.answer)}</h2><p>${e(g.answer)}</p></div><h2>${e(l.steps)}</h2><ol class="article-steps">${g.steps.map(([title,body])=>`<li><h3>${e(title)}</h3><p>${e(body)}</p></li>`).join('')}</ol><h2>${e(g.example_title)}</h2><p>${e(g.example)}</p><h2>${e(l.limits)}</h2><p>${e(g.limits)}</p>${g.image?`<figure style="margin:2rem 0"><img src="${e(g.image)}" alt="${e(g.image_alt)}" loading="lazy" style="display:block;max-width:min(100%,320px);height:auto;border-radius:18px"><figcaption>${e(g.image_caption)}</figcaption></figure>`:''}<section class="inline-cta"><h2>${e(l.cta)}</h2><a class="button" href="${store}">${e(l.download)}</a></section><nav aria-label="${e(l.related)}"><h2>${e(l.related)}</h2><ul>${g.related.map(r=>`<li><a href="${guidePath(r.slug)}">${e(r.title)}</a></li>`).join('')}</ul><a href="${prefix}/guides/">${e(l.all)}</a></nav></article>`;
@@ -56,5 +57,5 @@ for(const [lang,{guides,labels:l,home}] of Object.entries(content)) {
  }
 }
 fs.writeFileSync(manifestFile,JSON.stringify(manifest,null,2)+'\n');
-const sitemap=path.join(root,'sitemap.xml');if(fs.existsSync(sitemap)){let xml=fs.readFileSync(sitemap,'utf8');xml=xml.replace(/<url>[\s\S]*?<\/url>/g,entry=>toolPages.has(entry.match(/<loc>(.*?)<\/loc>/)?.[1])?entry.replace(/<lastmod>.*?<\/lastmod>/g,'<lastmod>2026-12-14</lastmod>'):entry);fs.writeFileSync(sitemap,xml);}
+const sitemap=path.join(root,'sitemap.xml');if(fs.existsSync(sitemap)){let xml=fs.readFileSync(sitemap,'utf8');xml=xml.replace(/<url>[\s\S]*?<\/url>/g,entry=>toolPages.has(entry.match(/<loc>(.*?)<\/loc>/)?.[1])?entry.replace(/<lastmod>.*?<\/lastmod>/g,'<lastmod>2026-12-22</lastmod>'):entry);fs.writeFileSync(sitemap,xml);}
 console.log(`Rendered ${count} specific guides; existing canonical URLs and tracking retained.`);

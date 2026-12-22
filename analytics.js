@@ -4,6 +4,8 @@
   var script = document.currentScript;
   var product = script && script.dataset.product;
   if (!product || window.Analytics) return;
+  var eventsOnly = script.hasAttribute("data-events-only");
+  if (eventsOnly && (window.navigator.doNotTrack === "1" || window.navigator.globalPrivacyControl)) return;
 
   var projectKey = "phc_CC4uyZpkWdW5hWnNGVvAKbd2cBLQNpp2kMUQWLwvaAof";
   var apiHost = "https://us.i.posthog.com";
@@ -70,11 +72,17 @@
 
   function track(eventName, properties) {
     if (!/^[a-z][a-z0-9_]*$/.test(eventName)) return;
+    if (properties && ["guide_tool", "calculator_embed"].includes(properties.placement)) {
+      var isArticle = eventsOnly && new URLSearchParams(window.location.search).get("source") === "square-footage";
+      properties.source_path = isArticle ? "/en/build-a-quick-square-footage-calculator-formulas-fixes" : window.location.pathname;
+      properties.language = document.documentElement.lang;
+    }
     window.posthog.capture(eventName, properties || {});
   }
 
   var lastPagePath = "";
   function pageView() {
+    if (eventsOnly) return;
     var pagePath = window.location.pathname;
     if (pagePath === lastPagePath) return;
     lastPagePath = pagePath;
@@ -100,6 +108,10 @@
 
     var explicitEvent = element.dataset.analyticsEvent;
     var properties = { placement: placementFor(element) };
+    if (["guide_tool", "calculator_embed"].includes(properties.placement)) {
+      properties.destination_url = cleanUrl(element.href);
+      properties.after_calculation = document.getElementById("square-footage-calculator")?.dataset.areaCalculated === "true";
+    }
     if (explicitEvent) {
       track(explicitEvent, properties);
       return;
